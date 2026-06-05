@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.8", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile (no third-party deps)
+        run: python -m compileall proxy.py test_proxy.py providers scripts examples
+      - name: Offline self-test
+        run: python test_proxy.py
+      - name: Auto Router demo (offline routing proof)
+        run: python examples/auto_router_demo.py
+      - name: Doctor (config validation, skip nested test)
+        run: python scripts/doctor.py --no-test --ci
